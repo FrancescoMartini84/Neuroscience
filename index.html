@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive Lesson</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    background: linear-gradient(135deg,#3b82f6,#9333ea);
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.screen {
+    display: none;
+    text-align: center;
+    width: 90%;
+    max-width: 600px;
+}
+
+.active { display: block; }
+
+input {
+    width: 100%;
+    padding: 14px;
+    border-radius: 10px;
+    border: none;
+    margin: 15px 0;
+    font-size: 18px;
+}
+
+button {
+    padding: 14px 22px;
+    font-size: 18px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    background: linear-gradient(270deg,#f59e0b,#ef4444,#10b981);
+    color: white;
+    margin: 8px;
+}
+
+button:hover { transform: scale(1.05); }
+
+video {
+    width: 100%;
+    border-radius: 12px;
+    margin-top: 20px;
+    background: black;
+}
+
+#readingBox {
+    margin-top: 20px;
+    font-size: 16px;
+    text-align: left;
+    line-height: 1.6;
+    display: none;
+    background: rgba(255,255,255,0.1);
+    padding: 15px;
+    border-radius: 10px;
+    max-height: 300px;
+    overflow-y: auto;
+}
+</style>
+
+</head>
+
+<body>
+
+<!-- SCREEN 1 -->
+
+<div id="screen1" class="screen active">
+    <h1>¡Hola!</h1>
+    <input id="nameInput" placeholder="Escribe tu nombre">
+    <button onclick="goToScreen2()">Comenzar</button>
+</div>
+
+<!-- SCREEN 2 -->
+
+<div id="screen2" class="screen">
+    <h1 id="welcomeText"></h1>
+    <p>Escoge tu idioma favorito</p>
+
+```
+<button onclick="setLanguage('es')">Español</button>
+<button onclick="setLanguage('it')">Italiano</button>
+<button onclick="setLanguage('en')">English</button>
+<button onclick="setLanguage('de')">German</button>
+```
+
+</div>
+
+<!-- SCREEN 3 -->
+
+<div id="screen3" class="screen">
+    <h2>Video</h2>
+    <video id="video" controls>
+        <source src="brain.mp4" type="video/mp4">
+    </video>
+    <p>Mira el video completo para continuar</p>
+</div>
+
+<!-- SCREEN 4 -->
+
+<div id="screen4" class="screen">
+    <h2 id="finalText"></h2>
+    <button onclick="playAudio()">▶ Play</button>
+    <div id="readingBox"></div>
+</div>
+
+<script>
+let userName = "";
+let selectedLang = "";
+let audio = null;
+
+function showScreen(id) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+}
+
+function goToScreen2() {
+    const input = document.getElementById("nameInput").value.trim();
+    if (!input) return;
+
+    userName = input;
+    document.getElementById("welcomeText").innerText = "Bienvenido, " + userName;
+
+    showScreen("screen2");
+
+    setTimeout(() => speakWelcome(userName), 400);
+}
+
+function setLanguage(lang) {
+    selectedLang = lang;
+    showScreen("screen3");
+}
+
+const video = document.getElementById("video");
+video.addEventListener("ended", () => {
+    showScreen("screen4");
+    updateFinalText();
+});
+
+function updateFinalText() {
+    const texts = {
+        es: "Reproduce aquí para aprender más sobre neurociencia",
+        it: "Riproduci qui per imparare di più sulle neuroscienze",
+        en: "Play here to learn more about neuroscience",
+        de: "Hier abspielen, um mehr über Neurowissenschaften zu lernen"
+    };
+    document.getElementById("finalText").innerText = texts[selectedLang];
+}
+
+/* FINAL AUDIO + TEXT */
+function playAudio() {
+
+    const readings = {
+        en: `This is a biblical approach to Psychology and, hence, Neuroscience. Ecclesiastes 9:4-6, in the King James Version reads, "For to him that is joined to all the living there is hope: for a living dog is better than a dead lion. For the living know that they shall die: but the dead know not any thing, neither have they any more a reward; for the memory of them is forgotten. Also their love, and their hatred, and their envy, is now perished; neither have they any more a portion for ever in any thing that is done under the sun." This passage intrinsically encompases or spans the so to speak human three-facet we all have, psychologically speaking: Mind, Feelings or emotions, and will, or how we behave. Long ago, thinkers like Plato, Augustine of Hippo, and Thomas Aquinas tried to explain what the soul is. They said the soul works in three simple ways: the mind (how we think and understand), the feelings (how we feel inside), and the will (how we choose and act). In the Bible (New Testament), the Greek word for soul is ψυχή (psychē), which means life, inner self, or the whole person. From psychē we get the word psychology (psychē = soul, -logy = study), meaning the study of the inner life. Over time, psychology focused more on the mind and behavior, but its root idea comes from this Greek understanding of the whole inner human life.`,
+        es: `Este es un enfoque bíblico de la psicología y, por ende, de la neurociencia. Eclesiastés 9:4-6, en la versión Reina-Valera de 1960, dice: "Aún hay esperanza para todo aquel que está entre los vivos; porque mejor es perro vivo que león muerto. Porque los que viven saben que han de morir; pero los muertos nada saben, ni tienen más paga; porque su memoria es puesta en olvido. También su amor y su odio y su envidia fenecieron ya; y nunca más tendrán parte en todo lo que se hace debajo del sol". Este pasaje abarca intrínsecamente las tres facetas humanas que todos poseemos, desde un punto de vista psicológico: mente, sentimientos o emociones, y voluntad, es decir, nuestra conducta. Hace mucho tiempo, pensadores como Platón, Agustín de Hipona y Tomás de Aquino trataron de explicar qué es el alma. Dijeron que el alma funciona de tres maneras simples: la mente (cómo pensamos y entendemos), las emociones (cómo sentimos por dentro) y la voluntad (cómo elegimos y actuamos). En el Nuevo Testamento, la palabra griega para alma es ψυχή (psychē), que significa vida, ser interior o la persona completa. De psychē proviene la palabra psicología (psychē = alma, -logía = estudio), que significa el estudio de la vida interior. Con el tiempo, la psicología se enfocó más en la mente y el comportamiento, pero su origen proviene de esta comprensión griega de toda la vida interior humana.`,
+        it: `Questo è un approccio biblico alla psicologia e, quindi, alle neuroscienze. Ecclesiaste 9:4-6, nella versione della Conferenza Episcopale Italiana, recita: "Certo, finché si resta uniti alla società dei viventi c'è speranza: meglio un cane vivo che un leone morto. I vivi sanno che moriranno, ma i morti non sanno nulla; non c'è più salario per loro, perché il loro ricordo svanisce. Il loro amore, il loro odio e la loro invidia, tutto è ormai finito, non avranno più alcuna parte in tutto ciò che accade sotto il sole." Questo passo racchiude intrinsecamente, o abbraccia, per così dire, la triplice dimensione umana che tutti possediamo, dal punto di vista psicologico: mente, sentimenti o emozioni e volontà, ovvero il nostro comportamento. Molto tempo fa, pensatori come Platone, Agostino d’Ippona e Tommaso d’Aquino hanno cercato di spiegare cosa sia l’anima. Hanno detto che l’anima funziona in tre modi semplici: la mente (come pensiamo e comprendiamo), le emozioni (come ci sentiamo dentro) e la volontà (come scegliamo e agiamo). Nel Nuovo Testamento, la parola greca per anima è ψυχή (psychē), che significa vita, sé interiore o l’intera persona. Da psychē deriva la parola psicologia (psychē = anima, -logia = studio), cioè lo studio della vita interiore. Col tempo, la psicologia si è concentrata di più sulla mente e sul comportamento, ma la sua origine deriva da questa comprensione greca dell’intera vita interiore umana.`,
+        de: `Dies ist ein biblischer Ansatz in der Psychologie und somit auch in den Neurowissenschaften. Prediger 9,4–6 lautet in der Lutherbibel von 1545: "Denn bei allen Lebendigen ist, was man wünscht: Hoffnung; denn ein lebendiger Hund ist besser denn ein toter Löwe. Denn die Lebendigen wissen, daß sie sterben werden; die Toten aber wissen nichts, sie haben auch keinen Lohn mehr, denn ihr Gedächtnis ist vergessen, daß man sie nicht mehr liebt noch haßt noch neidet, und haben kein Teil mehr auf dieser Welt an allem, was unter der Sonne geschieht." Diese Passage umfasst im Wesentlichen die drei Aspekte des Menschen, die wir alle psychologisch betrachtet besitzen: Verstand, Gefühle und Wille bzw. unser Verhalten. Vor langer Zeit versuchten Denker wie Plato, Augustinus und Thomas von Aquin zu erklären, was die Seele ist. Sie sagten, dass die Seele auf drei einfache Arten funktioniert: der Verstand (wie wir denken und verstehen), die Gefühle (wie wir uns innerlich fühlen) und der Wille (wie wir entscheiden und handeln). Im Neuen Testament ist das griechische Wort für Seele ψυχή (psychē), was Leben, inneres Selbst oder die ganze Person bedeutet. Von psychē stammt das Wort Psychologie (psychē = Seele, -logie = Studium), was das Studium des inneren Lebens bedeutet. Im Laufe der Zeit konzentrierte sich die Psychologie mehr auf Geist und Verhalten, aber ihre Wurzel liegt in diesem griechischen Verständnis des gesamten inneren menschlichen Lebens.`
+    };
+
+    const box = document.getElementById("readingBox");
+    box.innerText = readings[selectedLang];
+    box.style.display = "block";
+
+    if (audio) {
+        audio.pause();
+        audio.currentTime = 0;
+    }
+
+    const files = {
+        en: "en.mp3",
+        es: "es.mp3",
+        it: "it.mp3",
+        de: "de.mp3"
+    };
+
+    audio = new Audio(files[selectedLang]);
+    audio.play();
+}
+
+/* PERSONALIZED VOICE */
+function speakWelcome(name) {
+
+    let message = "";
+    let lang = "es-ES";
+    const n = name.toLowerCase();
+
+    if (n === "marisol") {
+        message = "¡Hola, mamá!";
+    }
+    else if (n === "michael") {
+
+        const hour = new Date().getHours();
+        let greeting = "";
+
+        if (hour < 12) greeting = "Good morning";
+        else if (hour < 18) greeting = "Good afternoon";
+        else greeting = "Good evening";
+
+        message = greeting + ", Doctor Martínez";
+        lang = "en-US";
+    }
+    else {
+        message = "Bienvenido " + name;
+    }
+
+    const speech = new SpeechSynthesisUtterance(message);
+    speech.lang = lang;
+    speech.rate = 0.95;
+
+    speechSynthesis.speak(speech);
+}
+</script>
+
+</body>
+</html>
